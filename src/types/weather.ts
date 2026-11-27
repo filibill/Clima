@@ -1,4 +1,4 @@
-export interface GeocodingResult {
+export type GeocodingResult = {
   name: string
   latitude: number
   longitude: number
@@ -6,11 +6,11 @@ export interface GeocodingResult {
   timezone: string
 }
 
-export interface GeocodingResponse {
+export type GeocodingResponse = {
   results?: GeocodingResult[]
 }
 
-export interface CurrentWeather {
+export type CurrentWeather = {
   temperature_2m: number
   relative_humidity_2m: number
   apparent_temperature: number
@@ -22,7 +22,7 @@ export interface CurrentWeather {
   weather_code?: number
 }
 
-export interface CurrentWeatherUnits {
+export type CurrentWeatherUnits = {
   temperature_2m: string
   relative_humidity_2m: string
   apparent_temperature: string
@@ -34,17 +34,17 @@ export interface CurrentWeatherUnits {
   weather_code?: string
 }
 
-export interface WeatherResult {
+export type WeatherResult = {
   current: CurrentWeather
   current_units: CurrentWeatherUnits
 }
 
-export interface ForecastResponse {
+export type ForecastResponse = {
   current?: CurrentWeather
   current_units?: CurrentWeatherUnits
 }
 
-export interface CombinedWeatherData {
+export type CombinedWeatherData = {
   name: string
   latitude: number
   longitude: number
