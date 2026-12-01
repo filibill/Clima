@@ -1,6 +1,10 @@
 import './style.css'
 import { searchWeather } from './services/openMeteo'
 import type { CombinedWeatherData } from './types/weather'
+import { getWeatherDescription } from './utils/weatherCode'
+import { getWindDirection } from './utils/windDirection'
+import sunIconUrl from './assets/sun.svg'
+import moonIconUrl from './assets/moon.svg'
 
 const app = document.querySelector<HTMLDivElement>('#app')
 
@@ -90,6 +94,79 @@ function setSearchAvailability(isAvailable: boolean): void {
   searchButton.textContent = isAvailable ? 'Buscar' : 'Buscando...'
 }
 
+function formatCurrentDate(timezone: string): string {
+  return new Intl.DateTimeFormat('pt-BR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: timezone,
+  }).format(new Date())
+}
+
+function formatValue(value: number, unit: string): string {
+  return `${value}${unit}`
+}
+
+function renderWeather(weather: CombinedWeatherData): void {
+  const { current, current_units } = weather
+  const temperature = formatValue(
+    current.temperature_2m,
+    current_units.temperature_2m,
+  )
+  const weatherDescription = getWeatherDescription(current.weather_code ?? -1)
+  const isDay = current.is_day === 1
+  const dayNightIcon = isDay ? sunIconUrl : moonIconUrl
+  const dayNightLabel = isDay ? 'Dia' : 'Noite'
+
+  weatherSidebar.innerHTML = `
+    <div class="temperature">${temperature}</div>
+    <p class="location">${weather.name}, ${weather.country_code}</p>
+    <p class="current-date">${formatCurrentDate(weather.timezone)}</p>
+    <div class="day-night">
+      <img src="${dayNightIcon}" alt="" width="24" height="24" />
+      <span>${dayNightLabel}</span>
+    </div>
+    <p class="weather-condition">${weatherDescription}</p>
+  `
+
+  const windDegrees = Math.round(current.wind_direction_10m)
+  const windCardinal = getWindDirection(current.wind_direction_10m)
+
+  weatherMain.innerHTML = `
+    <div class="metrics-grid">
+      <article class="metric-item">
+        <span class="metric-label">Umidade</span>
+        <strong class="metric-value">${formatValue(
+          current.relative_humidity_2m,
+          current_units.relative_humidity_2m,
+        )}</strong>
+      </article>
+      <article class="metric-item">
+        <span class="metric-label">Sensação térmica</span>
+        <strong class="metric-value">${formatValue(
+          current.apparent_temperature,
+          current_units.apparent_temperature,
+        )}</strong>
+      </article>
+      <article class="metric-item">
+        <span class="metric-label">Precipitação</span>
+        <strong class="metric-value">${formatValue(
+          current.precipitation_probability,
+          current_units.precipitation_probability,
+        )}</strong>
+      </article>
+      <article class="metric-item">
+        <span class="metric-label">Vento</span>
+        <strong class="metric-value">${formatValue(
+          current.wind_speed_10m,
+          current_units.wind_speed_10m,
+        )} · ${windDegrees}° (${windCardinal})</strong>
+      </article>
+    </div>
+  `
+}
+
 setState('empty')
 
 searchForm.addEventListener('submit', async (event) => {
@@ -116,6 +193,7 @@ searchForm.addEventListener('submit', async (event) => {
   if (result) {
     currentWeather = result
     setState('result')
+    renderWeather(result)
   } else {
     setState('empty')
   }
