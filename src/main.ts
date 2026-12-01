@@ -105,7 +105,12 @@ function formatCurrentDate(timezone: string): string {
 }
 
 function formatValue(value: number, unit: string): string {
-  return `${value}${unit}`
+  const trimmedUnit = unit.trim()
+  const needsSpace = trimmedUnit.length > 0 &&
+    !trimmedUnit.startsWith('%') &&
+    !trimmedUnit.startsWith('°')
+
+  return `${value}${needsSpace ? ' ' : ''}${trimmedUnit}`
 }
 
 function renderWeather(weather: CombinedWeatherData): void {
